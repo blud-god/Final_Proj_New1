@@ -76,6 +76,41 @@ public final class InventorySelfTest {
             "Empty update name rejected");
         check(notebook.getCategoryDetails().contains("120"),
             "Invalid common-field update leaves category details unchanged");
+        
+         Inventory searchInventory = new Inventory();
+
+        Product bluePen = new Stationery(
+            "s010", "Blue Pen", 10.0, 4, 2, "Pilot"
+        );
+
+        Product pencilCase = new SchoolAccessory(
+            "a010", "Pencil Case", 50.0, 2, 1, "Fabric"
+        );
+
+        searchInventory.addProduct(bluePen);
+        searchInventory.addProduct(pencilCase);
+
+        check(bluePen.getId().equals("S010"),
+            "Product ID is converted to uppercase");
+
+        check(searchInventory.findById("  s010  ") == bluePen,
+            "Searching by ID ignores spaces and capitalization");
+
+        check(searchInventory.searchByName("PEN").size() == 2,
+            "Uppercase partial search returns two products");
+
+        check(searchInventory.searchByName("  pen  ").size() == 2,
+            "Search ignores extra spaces");
+
+        check(searchInventory.findById(null) == null,
+            "Null product ID returns no result");
+
+        expectError(() -> searchInventory.searchByName("   "),
+            "Blank name search is rejected");
+
+        expectError(() -> searchInventory.addProduct(
+            new Stationery(" S010 ", "Another Pen", 20, 1, 1, "Pilot")),
+            "Duplicate product IDs are rejected");
 
         System.out.println("PASS: " + passed + " assertions; no external libraries needed.");
     }
